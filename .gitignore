@@ -16,7 +16,7 @@ build/
 *.egg
 
 # Environment
-.env
+.env*
 .venv/
 venv/
 
