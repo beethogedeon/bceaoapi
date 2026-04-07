@@ -22,7 +22,7 @@ import pandas as pd
 from .exceptions import AmbiguousQueryError, DatasetNotFoundError, SeriesNotFoundError
 
 # Public API URL
-_DEFAULT_API_URL = "https://bceaoapi.up.railway.app/"
+_DEFAULT_API_URL = "https://bceaoapi.up.railway.app/v1"
 
 
 class BCEAO:
@@ -42,8 +42,7 @@ class BCEAO:
         Format: "postgresql://user:pass@host:5432/bceao"
     api_url : str, optional
         Override the default hosted API URL.
-        Defaults to the BCEAO_API_URL environment variable, then
-        "https://api.bceao.dev/v1".
+        Defaults to the BCEAO_API_URL environment variable".
 
     Examples
     --------
