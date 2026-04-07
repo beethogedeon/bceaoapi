@@ -78,16 +78,22 @@ def root():
 
 @app.get("/health", tags=["System"], summary="Health check")
 def health():
-    """Return API status and database statistics."""
+    """Return API liveness status. Always 200 while the process is running."""
+    return {"status": "ok", "version": "0.1.0"}
+
+
+@app.get("/health/db", tags=["System"], summary="Database health check")
+def health_db():
+    """Return database connectivity status and statistics."""
     from api.dependencies import get_db
     try:
         db = get_db()
         rows = db._query("""
             SELECT
-                (SELECT COUNT(*) FROM datasets)     AS nb_datasets,
-                (SELECT COUNT(*) FROM series)        AS nb_series,
-                (SELECT COUNT(*) FROM observations)  AS nb_observations,
-                (SELECT MAX(updated_at) FROM datasets) AS last_updated
+                (SELECT COUNT(*) FROM datasets)        AS nb_datasets,
+                (SELECT COUNT(*) FROM series)           AS nb_series,
+                (SELECT COUNT(*) FROM observations)     AS nb_observations,
+                (SELECT MAX(updated_at) FROM datasets)  AS last_updated
         """)
         stats = dict(rows[0])
         return {"status": "ok", "database": stats}
