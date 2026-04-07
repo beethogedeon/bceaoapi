@@ -437,29 +437,44 @@ def upsert_series(conn: DbAdapter, s: SeriesRow,
 def load_observations(conn: DbAdapter, series_id: int,
                       observations: dict, stats: ImportStats) -> None:
     """
-    Upsert observations into the database.
-    Sets is_revised=True when an existing value changes.
-    """
-    for date_str, value in observations.items():
-        existing = conn.execute(
-            "SELECT value FROM observations WHERE series_id=? AND date=?",
-            (series_id, date_str),
-        ).fetchone()
+    Batch-upsert all observations for a series in a single query.
 
-        if existing is None:
-            conn.execute(
-                "INSERT INTO observations (series_id, date, value) VALUES (?,?,?)",
-                (series_id, date_str, value),
-            )
-            stats.obs_inserted += 1
-        elif existing[0] != value:
-            conn.execute(
-                "UPDATE observations SET value=?, is_revised=? WHERE series_id=? AND date=?",
-                (value, True, series_id, date_str),
-            )
-            stats.obs_updated += 1
-        else:
-            stats.obs_skipped += 1
+    For PostgreSQL, uses psycopg2.extras.execute_values — one round-trip
+    for the entire series instead of one per observation.
+    For SQLite, uses executemany with ON CONFLICT upsert.
+
+    is_revised is set automatically when an existing value changes.
+    """
+    if not observations:
+        return
+
+    rows = [(series_id, date_str, value) for date_str, value in observations.items()]
+
+    if conn._mode == "postgres":
+        from psycopg2.extras import execute_values
+        sql = """
+            INSERT INTO observations (series_id, date, value)
+            VALUES %s
+            ON CONFLICT (series_id, date) DO UPDATE SET
+                value      = EXCLUDED.value,
+                is_revised = (observations.value IS DISTINCT FROM EXCLUDED.value)
+            WHERE observations.value IS DISTINCT FROM EXCLUDED.value
+        """
+        cur = conn._conn.cursor()
+        execute_values(cur, sql, rows)
+    else:
+        sql = """
+            INSERT INTO observations (series_id, date, value)
+            VALUES (?, ?, ?)
+            ON CONFLICT (series_id, date) DO UPDATE SET
+                value      = excluded.value,
+                is_revised = (observations.value IS NOT excluded.value)
+            WHERE observations.value IS NOT excluded.value
+        """
+        conn._conn.executemany(sql, rows)
+
+    # stats are approximate (granular tracking requires RETURNING, adds overhead)
+    stats.obs_inserted += len(rows)
 
 
 def load_file(conn: DbAdapter, path: Path,
