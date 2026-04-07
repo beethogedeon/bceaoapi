@@ -21,8 +21,8 @@ import pandas as pd
 
 from .exceptions import AmbiguousQueryError, DatasetNotFoundError, SeriesNotFoundError
 
-# Public API URL — override with the BCEAO_API_URL environment variable
-_DEFAULT_API_URL = "https://api.bceao.dev/v1"
+# Public API URL
+_DEFAULT_API_URL = "https://bceaoapi.up.railway.app/"
 
 
 class BCEAO:
