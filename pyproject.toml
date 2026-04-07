@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bceaoapi"
-version = "0.1.0"
+version = "0.1.1"
 description = "Python client for BCEAO/UEMOA macroeconomic data"
 readme = "README.md"
 license = { text = "MIT" }
@@ -59,10 +59,10 @@ dev = [
 ]
 
 [project.urls]
-Homepage      = "https://github.com/your-username/bceaoapi"
-Documentation = "https://github.com/your-username/bceaoapi#readme"
-Repository    = "https://github.com/your-username/bceaoapi"
-"Bug Tracker" = "https://github.com/your-username/bceaoapi/issues"
+Homepage      = "https://github.com/beethogedeon/bceaoapi"
+Documentation = "https://github.com/beethogedeon/bceaoapi#readme"
+Repository    = "https://github.com/beethogedeon/bceaoapi"
+"Bug Tracker" = "https://github.com/beethogedeon/bceaoapi/issues"
 
 [project.scripts]
 bceao-etl    = "bceaoapi.cli:run_etl"
